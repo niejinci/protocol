@@ -1,0 +1,1632 @@
+# Config file for mosquitto
+# mosquitto 的配置文件
+#
+# See mosquitto.conf(5) for more information.
+# 更多信息请参见 mosquitto.conf(5) 手册。
+#
+# Default values are shown, uncomment to change.
+# 显示的是默认值，取消注释即可更改。
+#
+# Use the # character to indicate a comment, but only if it is the
+# 使用 # 字符来表示注释，但前提是它必须是
+# very first character on the line.
+# 该行的第一个字符。
+
+# =================================================================
+# =================================================================
+# General configuration
+# 常规配置
+# =================================================================
+# =================================================================
+
+# Use per listener security settings.
+# 使用每个监听器的安全设置。
+#
+# It is recommended this option be set before any other options.
+# 建议在设置任何其他选项之前设置此选项。
+#
+# If this option is set to true, then all authentication and access control
+# 如果此选项设置为 true，则所有身份验证和访问控制
+# options are controlled on a per listener basis. The following options are
+# 选项都将基于每个监听器进行控制。以下选项会
+# affected:
+# 受到影响：
+#
+# acl_file
+# acl_file
+# allow_anonymous
+# allow_anonymous
+# allow_zero_length_clientid
+# allow_zero_length_clientid
+# auto_id_prefix
+# auto_id_prefix
+# password_file
+# password_file
+# plugin
+# plugin
+# plugin_opt_*
+# plugin_opt_*
+# psk_file
+# psk_file
+#
+# Note that if set to true, then a durable client (i.e. with clean session set
+# 注意，如果设置为 true，那么一个已断开连接的持久客户端（即 clean session 设置为
+# to false) that has disconnected will use the ACL settings defined for the
+# false）将使用其最近连接的监听器所定义的 ACL 设置。
+# listener that it was most recently connected to.
+# （接上句）
+#
+# The default behaviour is for this to be set to false, which maintains the
+# 默认行为是将其设置为 false，这维持了
+# setting behaviour from previous versions of mosquitto.
+# mosquitto 早期版本的设置行为。
+#per_listener_settings false
+#per_listener_settings false
+
+
+# This option controls whether a client is allowed to connect with a zero
+# 此选项控制是否允许客户端使用零长度的客户端 ID 进行连接。
+# length client id or not. This option only affects clients using MQTT v3.1.1
+# 此选项仅影响使用 MQTT v3.1.1 及更高版本的客户端。如果设置为
+# and later. If set to false, clients connecting with a zero length client id
+# false，使用零长度客户端 ID 连接的客户端将被断开。如果设置为
+# are disconnected. If set to true, clients will be allocated a client id by
+# true，代理将为客户端分配一个客户端 ID。这意味着它仅对
+# the broker. This means it is only useful for clients with clean session set
+# clean session 设置为 true 的客户端有用。
+# to true.
+# （接上句）
+#allow_zero_length_clientid true
+#allow_zero_length_clientid true
+
+# If allow_zero_length_clientid is true, this option allows you to set a prefix
+# 如果 allow_zero_length_clientid 为 true，此选项允许您为自动生成的
+# to automatically generated client ids to aid visibility in logs.
+# 客户端 ID 设置一个前缀，以帮助在日志中识别。
+# Defaults to 'auto-'
+# 默认为 'auto-'
+#auto_id_prefix auto-
+#auto_id_prefix auto-
+
+# This option affects the scenario when a client subscribes to a topic that has
+# 当客户端订阅一个有保留消息的主题时，此选项会产生影响。
+# retained messages. It is possible that the client that published the retained
+# 发布该保留消息的客户端在发布时可能拥有访问权限，
+# message to the topic had access at the time they published, but that access
+# 但该权限随后可能已被移除。如果 check_retain_source 设置为 true（默认值），
+# has been subsequently removed. If check_retain_source is set to true, the
+# 则在重新发布保留消息之前，将检查其来源的访问权限。
+# default, the source of a retained message will be checked for access rights
+# （接上句）
+# before it is republished. When set to false, no check will be made and the
+# 当设置为 false 时，将不进行检查，保留消息将总是被发布。
+# retained message will always be published. This affects all listeners.
+# 这会影响所有监听器。
+#check_retain_source true
+#check_retain_source true
+
+# QoS 1 and 2 messages will be allowed inflight per client until this limit
+# 每个客户端允许的正在传输中的 QoS 1 和 2 消息，直到超出此限制。
+# is exceeded.  Defaults to 0. (No maximum)
+# 默认为 0。（无最大值）
+# See also max_inflight_messages
+# 另请参见 max_inflight_messages
+#max_inflight_bytes 0
+#max_inflight_bytes 0
+
+# The maximum number of QoS 1 and 2 messages currently inflight per
+# 每个客户端当前正在传输中的 QoS 1 和 2 消息的最大数量。
+# client.
+# （接上句）
+# This includes messages that are partway through handshakes and
+# 这包括正在进行握手和
+# those that are being retried. Defaults to 20. Set to 0 for no
+# 正在重试的消息。默认为 20。设置为 0 表示没有
+# maximum. Setting to 1 will guarantee in-order delivery of QoS 1
+# 最大值。设置为 1 将保证 QoS 1
+# and 2 messages.
+# 和 2 消息的有序传递。
+#max_inflight_messages 20
+#max_inflight_messages 20
+
+# For MQTT v5 clients, it is possible to have the server send a "server
+# 对于 MQTT v5 客户端，服务器可以发送一个“服务器保活”值，
+# keepalive" value that will override the keepalive value set by the client.
+# 该值将覆盖客户端设置的保活值。
+# This is intended to be used as a mechanism to say that the server will
+# 这旨在作为一种机制，告知服务器将比客户端预期
+# disconnect the client earlier than it anticipated, and that the client should
+# 更早地断开客户端连接，并且客户端应使用新的保活值。
+# use the new keepalive value. The max_keepalive option allows you to specify
+# max_keepalive 选项允许您指定客户端只能以小于或等于此值的
+# that clients may only connect with keepalive less than or equal to this
+# 保活值进行连接，否则它们将被发送一个服务器保活值，
+# value, otherwise they will be sent a server keepalive telling them to use
+# 告知它们使用 max_keepalive。这仅适用于 MQTT v5 客户端。
+# max_keepalive. This only applies to MQTT v5 clients. The default, and maximum
+# 默认值和允许的最大值为 65535。
+# value allowable, is 65535.
+# （接上句）
+#
+# Set to 0 to allow clients to set keepalive = 0, which means no keepalive
+# 设置为 0 以允许客户端设置 keepalive = 0，这意味着不进行保活检查，
+# checks are made and the client will never be disconnected by the broker if no
+# 如果没有收到消息，客户端将永远不会被代理断开。
+# messages are received. You should be very sure this is the behaviour that you
+# 您应该非常确定这是您想要的行为。
+# want.
+# （接上句）
+#
+# For MQTT v3.1.1 and v3.1 clients, there is no mechanism to tell the client
+# 对于 MQTT v3.1.1 和 v3.1 客户端，没有机制告知客户端
+# what keepalive value they should use. If an MQTT v3.1.1 or v3.1 client
+# 应该使用什么保活值。如果 MQTT v3.1.1 或 v3.1 客户端
+# specifies a keepalive time greater than max_keepalive they will be sent a
+# 指定的保活时间大于 max_keepalive，它们将被发送一个
+# CONNACK message with the "identifier rejected" reason code, and disconnected.
+# 带有“标识符被拒绝”原因代码的 CONNACK 消息，并被断开连接。
+#
+#max_keepalive 65535
+#max_keepalive 65535
+
+# For MQTT v5 clients, it is possible to have the server send a "maximum packet
+# 对于 MQTT v5 客户端，服务器可以发送一个“最大报文大小”值，
+# size" value that will instruct the client it will not accept MQTT packets
+# 指示客户端它不会接受大于 max_packet_size 字节的 MQTT 报文。
+# with size greater than max_packet_size bytes. This applies to the full MQTT
+# 这适用于整个 MQTT 报文，而不仅仅是有效载荷。将此选项设置为正值
+# packet, not just the payload. Setting this option to a positive value will
+# 将把最大报文大小设置为该字节数。如果客户端发送的报文
+# set the maximum packet size to that number of bytes. If a client sends a
+# 大于此值，它将被断开连接。这适用于所有客户端，
+# packet which is larger than this value, it will be disconnected. This applies
+# 无论它们使用何种协议版本，但 v3.1.1 及更早版本的客户端
+# to all clients regardless of the protocol version they are using, but v3.1.1
+# 当然不会收到最大报文大小信息。默认为无限制。
+# and earlier clients will of course not have received the maximum packet size
+# （接上句）
+# information. Defaults to no limit. Setting below 20 bytes is forbidden
+# 禁止设置为低于 20 字节，因为它可能会干扰普通客户端的操作，
+# because it is likely to interfere with ordinary client operation, even with
+# 即使有效载荷非常小。
+# very small payloads.
+# （接上句）
+#max_packet_size 0
+#max_packet_size 0
+
+# QoS 1 and 2 messages above those currently in-flight will be queued per
+# 超出当前传输中的 QoS 1 和 2 消息将被为每个客户端排队，
+# client until this limit is exceeded.  Defaults to 0. (No maximum)
+# 直到超出此限制。默认为 0。（无最大值）
+# See also max_queued_messages.
+# 另请参见 max_queued_messages。
+# If both max_queued_messages and max_queued_bytes are specified, packets will
+# 如果同时指定了 max_queued_messages 和 max_queued_bytes，报文将被排队
+# be queued until the first limit is reached.
+# 直到达到第一个限制。
+#max_queued_bytes 0
+#max_queued_bytes 0
+
+# Set the maximum QoS supported. Clients publishing at a QoS higher than
+# 设置支持的最大 QoS。以高于此处指定的 QoS 发布的客户端
+# specified here will be disconnected.
+# 将被断开连接。
+#max_qos 2
+#max_qos 2
+
+# The maximum number of QoS 1 and 2 messages to hold in a queue per client
+# 每个客户端队列中，在当前正在传输的消息之外，可容纳的
+# above those that are currently in-flight.  Defaults to 1000. Set
+# QoS 1 和 2 消息的最大数量。默认为 1000。设置为
+# to 0 for no maximum (not recommended).
+# 0 表示无最大值（不推荐）。
+# See also queue_qos0_messages.
+# 另请参见 queue_qos0_messages。
+# See also max_queued_bytes.
+# 另请参见 max_queued_bytes。
+#max_queued_messages 1000
+#max_queued_messages 1000
+#
+# This option sets the maximum number of heap memory bytes that the broker will
+# 此选项设置代理将分配的最大堆内存字节数，
+# allocate, and hence sets a hard limit on memory use by the broker.  Memory
+# 从而为代理的内存使用设置了硬性限制。超过此值的内存请求
+# requests that exceed this value will be denied. The effect will vary
+# 将被拒绝。其影响将根据被拒绝的内容而有所不同。
+# depending on what has been denied. If an incoming message is being processed,
+# 如果正在处理传入消息，则该消息将被丢弃，
+# then the message will be dropped and the publishing client will be
+# 并且发布客户端将被断开连接。如果正在发送传出消息，
+# disconnected. If an outgoing message is being sent, then the individual
+# 则该单个消息将被丢弃，接收客户端将被断开连接。
+# message will be dropped and the receiving client will be disconnected.
+# （接上句）
+# Defaults to no limit.
+# 默认为无限制。
+#memory_limit 0
+#memory_limit 0
+
+# This option sets the maximum publish payload size that the broker will allow.
+# 此选项设置代理允许的最大发布有效载荷大小。
+# Received messages that exceed this size will not be accepted by the broker.
+# 超过此大小的接收消息将不被代理接受。
+# The default value is 0, which means that all valid MQTT messages are
+# 默认值为 0，表示接受所有有效的 MQTT 消息。
+# accepted. MQTT imposes a maximum payload size of 268435455 bytes.
+# MQTT 强制规定最大有效载荷大小为 268435455 字节。
+#message_size_limit 0
+#message_size_limit 0
+
+# This option allows the session of persistent clients (those with clean
+# 此选项允许在特定时间范围内未重新连接的持久客户端
+# session set to false) that are not currently connected to be removed if they
+# （clean session 设置为 false）的会话被移除。
+# do not reconnect within a certain time frame. This is a non-standard option
+# 这是 MQTT v3.1 中的一个非标准选项。MQTT v3.1.1 和 v5.0 允许
+# in MQTT v3.1. MQTT v3.1.1 and v5.0 allow brokers to remove client sessions.
+# 代理移除客户端会话。
+#
+# Badly designed clients may set clean session to false whilst using a randomly
+# 设计不佳的客户端可能会在使用随机生成的客户端 ID 的同时将 clean session 设置为 false。
+# generated client id. This leads to persistent clients that connect once and
+# 这会导致持久客户端只连接一次且永不重连。
+# never reconnect. This option allows these clients to be removed.  This option
+# 此选项允许移除这些客户端。此选项允许持久客户端
+# allows persistent clients (those with clean session set to false) to be
+# （clean session 设置为 false）如果在特定时间范围内未重新连接，
+# removed if they do not reconnect within a certain time frame.
+# 则被移除。
+#
+# The expiration period should be an integer followed by one of h d w m y for
+# 过期时间应为一个整数，后跟 h、d、w、m、y 中的一个，分别代表
+# hour, day, week, month and year respectively. For example
+# 小时、天、周、月和年。例如
+#
+# persistent_client_expiration 2m
+# persistent_client_expiration 2m
+# persistent_client_expiration 14d
+# persistent_client_expiration 14d
+# persistent_client_expiration 1y
+# persistent_client_expiration 1y
+#
+# The default if not set is to never expire persistent clients.
+# 如果未设置，默认值为永不使持久客户端过期。
+#persistent_client_expiration
+#persistent_client_expiration
+
+# Write process id to a file. Default is a blank string which means
+# 将进程 ID 写入文件。默认为空字符串，表示
+# a pid file shouldn't be written.
+# 不应写入 pid 文件。
+# This should be set to /var/run/mosquitto/mosquitto.pid if mosquitto is
+# 如果 mosquitto 是通过 init 脚本和 start-stop-daemon 或类似工具
+# being run automatically on boot with an init script and
+# 在启动时自动运行的，则应将其设置为 /var/run/mosquitto/mosquitto.pid。
+# start-stop-daemon or similar.
+# （接上句）
+#pid_file
+#pid_file
+
+# Set to true to queue messages with QoS 0 when a persistent client is
+# 设置为 true 以在持久客户端断开连接时对 QoS 0 的消息进行排队。
+# disconnected. These messages are included in the limit imposed by
+# 这些消息包含在 max_queued_messages 和 max_queued_bytes
+# max_queued_messages and max_queued_bytes
+# 施加的限制内。
+# Defaults to false.
+# 默认为 false。
+# This is a non-standard option for the MQTT v3.1 spec but is allowed in
+# 这是 MQTT v3.1 规范的一个非标准选项，但在 v3.1.1 中是允许的。
+# v3.1.1.
+# （接上句）
+#queue_qos0_messages false
+#queue_qos0_messages false
+
+# Set to false to disable retained message support. If a client publishes a
+# 设置为 false 以禁用保留消息支持。如果客户端发布一条
+# message with the retain bit set, it will be disconnected if this is set to
+# 设置了 retain 标志的消息，而此选项设置为 false，则该客户端将被断开连接。
+# false.
+# （接上句）
+#retain_available true
+#retain_available true
+
+# Disable Nagle's algorithm on client sockets. This has the effect of reducing
+# 在客户端套接字上禁用 Nagle 算法。这会降低单个消息的延迟，
+# latency of individual messages at the potential cost of increasing the number
+# 但可能会增加发送的数据包数量。
+# of packets being sent.
+# （接上句）
+#set_tcp_nodelay false
+#set_tcp_nodelay false
+
+# Time in seconds between updates of the $SYS tree.
+# $SYS 树更新之间的时间间隔（秒）。
+# Set to 0 to disable the publishing of the $SYS tree.
+# 设置为 0 以禁用 $SYS 树的发布。
+#sys_interval 10
+#sys_interval 10
+
+# The MQTT specification requires that the QoS of a message delivered to a
+# MQTT 规范要求传递给订阅者的消息的 QoS 永远不会
+# subscriber is never upgraded to match the QoS of the subscription. Enabling
+# 升级以匹配订阅的 QoS。启用此选项会改变此行为。
+# this option changes this behaviour. If upgrade_outgoing_qos is set true,
+# 如果 upgrade_outgoing_qos 设置为 true，发送给订阅者的消息
+# messages sent to a subscriber will always match the QoS of its subscription.
+# 将始终匹配其订阅的 QoS。
+# This is a non-standard option explicitly disallowed by the spec.
+# 这是一个被规范明确禁止的非标准选项。
+#upgrade_outgoing_qos false
+#upgrade_outgoing_qos false
+
+# When run as root, drop privileges to this user and its primary
+# 当以 root 身份运行时，将权限降级到此用户及其主组。
+# group.
+# （接上句）
+# Set to root to stay as root, but this is not recommended.
+# 设置为 root 以保持 root 身份，但不推荐这样做。
+# If set to "mosquitto", or left unset, and the "mosquitto" user does not exist
+# 如果设置为 "mosquitto" 或未设置，并且 "mosquitto" 用户不存在，
+# then it will drop privileges to the "nobody" user instead.
+# 那么它将转而将权限降级到 "nobody" 用户。
+# If run as a non-root user, this setting has no effect.
+# 如果以非 root 用户身份运行，此设置无效。
+# Note that on Windows this has no effect and so mosquitto should be started by
+# 注意，在 Windows 上此设置无效，因此 mosquitto 应由
+# the user you wish it to run as.
+# 您希望其运行的用户启动。
+#user mosquitto
+#user mosquitto
+
+# =================================================================
+# =================================================================
+# Listeners
+# 监听器
+# =================================================================
+# =================================================================
+
+# Listen on a port/ip address combination. By using this variable
+# 在一个端口/IP 地址组合上监听。通过多次使用此变量，
+# multiple times, mosquitto can listen on more than one port. If
+# mosquitto 可以在多个端口上监听。如果使用了此变量
+# this variable is used and neither bind_address nor port given,
+# 但未给出 bind_address 或 port，则默认监听器将不会启动。
+# then the default listener will not be started.
+# （接上句）
+# The port number to listen on must be given. Optionally, an ip
+# 必须给出要监听的端口号。可选地，可以提供一个 IP
+# address or host name may be supplied as a second argument. In
+# 地址或主机名作为第二个参数。在这种情况下，mosquitto
+# this case, mosquitto will attempt to bind the listener to that
+# 将尝试将监听器绑定到该地址，从而限制对相关网络和
+# address and so restrict access to the associated network and
+# 接口的访问。默认情况下，mosquitto 将在所有接口上监听。
+# interface. By default, mosquitto will listen on all interfaces.
+# （接上句）
+# Note that for a websockets listener it is not possible to bind to a host
+# 注意，对于 websockets 监听器，不可能绑定到主机名。
+# name.
+# （接上句）
+#
+# On systems that support Unix Domain Sockets, it is also possible
+# 在支持 Unix 域套接字的系统上，也可以
+# to create a # Unix socket rather than opening a TCP socket. In
+# 创建一个 Unix 套接字而不是打开一个 TCP 套接字。在
+# this case, the port number should be set to 0 and a unix socket
+# 这种情况下，端口号应设置为 0，并且必须提供一个 unix 套接字
+# path must be provided, e.g.
+# 路径，例如：
+# listener 0 /tmp/mosquitto.sock
+# listener 0 /tmp/mosquitto.sock
+#
+# listener port-number [ip address/host name/unix socket path]
+# listener 端口号 [ip 地址/主机名/unix 套接字路径]
+#listener
+#listener
+
+# By default, a listener will attempt to listen on all supported IP protocol
+# 默认情况下，监听器将尝试在所有支持的 IP 协议版本上监听。
+# versions. If you do not have an IPv4 or IPv6 interface you may wish to
+# 如果您没有 IPv4 或 IPv6 接口，您可能希望禁用对其中任一协议版本的支持。
+# disable support for either of those protocol versions. In particular, note
+# 特别要注意的是，由于 websockets 库的限制，
+# that due to the limitations of the websockets library, it will only ever
+# 只有在编译了 IPv6 支持的情况下，它才会尝试打开 IPv6 套接字，
+# attempt to open IPv6 sockets if IPv6 support is compiled in, and so will fail
+# 因此如果 IPv6 不可用，它将失败。
+# if IPv6 is not available.
+# （接上句）
+#
+# Set to `ipv4` to force the listener to only use IPv4, or set to `ipv6` to
+# 设置为 `ipv4` 以强制监听器仅使用 IPv4，或设置为 `ipv6` 以
+# force the listener to only use IPv6. If you want support for both IPv4 and
+# 强制监听器仅使用 IPv6。如果您希望同时支持 IPv4 和
+# IPv6, then do not use the socket_domain option.
+# IPv6，则不要使用 socket_domain 选项。
+#
+#socket_domain
+#socket_domain
+
+# Bind the listener to a specific interface. This is similar to
+# 将监听器绑定到特定接口。这类似于
+# the [ip address/host name] part of the listener definition, but is useful
+# listener 定义中的 [ip 地址/主机名] 部分，但在接口有
+# when an interface has multiple addresses or the address may change. If used
+# 多个地址或地址可能更改时很有用。如果与 listener 定义的
+# with the [ip address/host name] part of the listener definition, then the
+# [ip 地址/主机名] 部分一起使用，则 bind_interface 选项将优先。
+# bind_interface option will take priority.
+# （接上句）
+# Not available on Windows.
+# 在 Windows 上不可用。
+#
+# Example: bind_interface eth0
+# 示例：bind_interface eth0
+#bind_interface
+#bind_interface
+
+# When a listener is using the websockets protocol, it is possible to serve
+# 当监听器使用 websockets 协议时，也可以提供 http 数据。
+# http data as well. Set http_dir to a directory which contains the files you
+# 将 http_dir 设置为您希望提供的文件所在的目录。
+# wish to serve. If this option is not specified, then no normal http
+# 如果未指定此选项，则无法进行正常的 http 连接。
+# connections will be possible.
+# （接上句）
+#http_dir
+#http_dir
+
+# The maximum number of client connections to allow. This is
+# 允许的最大客户端连接数。这是一个
+# a per listener setting.
+# 基于每个监听器的设置。
+# Default is -1, which means unlimited connections.
+# 默认为 -1，表示无限连接。
+# Note that other process limits mean that unlimited connections
+# 注意，其他进程限制意味着无限连接
+# are not really possible. Typically the default maximum number of
+# 实际上是不可能的。通常，默认的最大可能连接数
+# connections possible is around 1024.
+# 约为 1024。
+#max_connections -1
+#max_connections -1
+
+# The listener can be restricted to operating within a topic hierarchy using
+# 可以使用 mount_point 选项将监听器限制在主题层次结构内操作。
+# the mount_point option. This is achieved be prefixing the mount_point string
+# 这是通过将 mount_point 字符串作为前缀添加到连接到此监听器的任何客户端的所有主题上实现的。
+# to all topics for any clients connected to this listener. This prefixing only
+# 这种前缀添加仅在代理内部发生；客户端不会看到该前缀。
+# happens internally to the broker; the client will not see the prefix.
+# （接上句）
+#mount_point
+#mount_point
+
+# Choose the protocol to use when listening.
+# 选择监听时使用的协议。
+# This can be either mqtt or websockets.
+# 这可以是 mqtt 或 websockets。
+# Certificate based TLS may be used with websockets, except that only the
+# 基于证书的 TLS 可以与 websockets 一起使用，但仅支持
+# cafile, certfile, keyfile, ciphers, and ciphers_tls13 options are supported.
+# cafile、certfile、keyfile、ciphers 和 ciphers_tls13 选项。
+#protocol mqtt
+#protocol mqtt
+
+# Set use_username_as_clientid to true to replace the clientid that a client
+# 将 use_username_as_clientid 设置为 true，以使用客户端的用户名替换其
+# connected with with its username. This allows authentication to be tied to
+# 连接时使用的 clientid。这允许将身份验证与 clientid 绑定，
+# the clientid, which means that it is possible to prevent one client
+# 这意味着可以防止一个客户端通过使用相同的 clientid
+# disconnecting another by using the same clientid.
+# 来断开另一个客户端的连接。
+# If a client connects with no username it will be disconnected as not
+# 如果客户端在没有用户名的情况下连接，当此选项设置为 true 时，
+# authorised when this option is set to true.
+# 它将因未授权而被断开连接。
+# Do not use in conjunction with clientid_prefixes.
+# 不要与 clientid_prefixes 结合使用。
+# See also use_identity_as_username.
+# 另请参见 use_identity_as_username。
+# This does not apply globally, but on a per-listener basis.
+# 这不是全局应用，而是基于每个监听器。
+#use_username_as_clientid
+#use_username_as_clientid
+
+# Change the websockets headers size. This is a global option, it is not
+# 更改 websockets 头部大小。这是一个全局选项，不能
+# possible to set per listener. This option sets the size of the buffer used in
+# 按监听器设置。此选项设置 libwebsockets 库在读取 HTTP 头部时
+# the libwebsockets library when reading HTTP headers. If you are passing large
+# 使用的缓冲区大小。如果您正在传递大的头部数据（如 cookie），
+# header data such as cookies then you may need to increase this value. If left
+# 则可能需要增加此值。如果未设置或设置为 0，
+# unset, or set to 0, then the default of 1024 bytes will be used.
+# 则将使用默认的 1024 字节。
+#websockets_headers_size
+#websockets_headers_size
+
+# -----------------------------------------------------------------
+# -----------------------------------------------------------------
+# Certificate based SSL/TLS support
+# 基于证书的 SSL/TLS 支持
+# -----------------------------------------------------------------
+# -----------------------------------------------------------------
+# The following options can be used to enable certificate based SSL/TLS support
+# 以下选项可用于为此监听器启用基于证书的 SSL/TLS 支持。
+# for this listener. Note that the recommended port for MQTT over TLS is 8883,
+# 注意，MQTT over TLS 的推荐端口是 8883，
+# but this must be set manually.
+# 但这必须手动设置。
+#
+# See also the mosquitto-tls man page and the "Pre-shared-key based SSL/TLS
+# 另请参见 mosquitto-tls 手册页和“基于预共享密钥的 SSL/TLS
+# support" section. Only one of certificate or PSK encryption support can be
+# 支持”部分。对于任何监听器，只能启用证书或 PSK 加密支持中的一种。
+# enabled for any listener.
+# （接上句）
+
+# Both of certfile and keyfile must be defined to enable certificate based
+# 必须同时定义 certfile 和 keyfile 才能启用基于证书的
+# TLS encryption.
+# TLS 加密。
+
+# Path to the PEM encoded server certificate.
+# 指向 PEM 编码的服务器证书的路径。
+#certfile
+#certfile
+
+# Path to the PEM encoded keyfile.
+# 指向 PEM 编码的密钥文件的路径。
+#keyfile
+#keyfile
+
+# If you wish to control which encryption ciphers are used, use the ciphers
+# 如果您希望控制使用哪些加密密码套件，请使用 ciphers 选项。
+# option. The list of available ciphers can be optained using the "openssl
+# 可用密码套件列表可以通过 "openssl ciphers" 命令获得，
+# ciphers" command and should be provided in the same format as the output of
+# 并且应以该命令输出的相同格式提供。
+# that command. This applies to TLS 1.2 and earlier versions only. Use
+# 这仅适用于 TLS 1.2 及更早版本。对于 TLS v1.3，请使用
+# ciphers_tls1.3 for TLS v1.3.
+# ciphers_tls1.3。
+#ciphers
+#ciphers
+
+# Choose which TLS v1.3 ciphersuites are used for this listener.
+# 选择此监听器使用的 TLS v1.3 密码套件。
+# Defaults to "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256"
+# 默认为 "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256"
+#ciphers_tls1.3
+#ciphers_tls1.3
+
+# If you have require_certificate set to true, you can create a certificate
+# 如果您将 require_certificate 设置为 true，您可以创建一个证书
+# revocation list file to revoke access to particular client certificates. If
+# 吊销列表文件来撤销对特定客户端证书的访问。如果
+# you have done this, use crlfile to point to the PEM encoded revocation file.
+# 您已经这样做了，请使用 crlfile 指向 PEM 编码的吊销文件。
+#crlfile
+#crlfile
+
+# To allow the use of ephemeral DH key exchange, which provides forward
+# 为了允许使用提供前向安全性的临时 DH 密钥交换，
+# security, the listener must load DH parameters. This can be specified with
+# 监听器必须加载 DH 参数。这可以通过 dhparamfile 选项指定。
+# the dhparamfile option. The dhparamfile can be generated with the command
+# dhparamfile 可以通过命令生成，例如 "openssl dhparam -out dhparam.pem 2048"。
+# e.g. "openssl dhparam -out dhparam.pem 2048"
+# （接上句）
+#dhparamfile
+#dhparamfile
+
+# By default an TLS enabled listener will operate in a similar fashion to a
+# 默认情况下，启用 TLS 的监听器将以类似于启用 https 的 Web 服务器的方式运行，
+# https enabled web server, in that the server has a certificate signed by a CA
+# 即服务器拥有由 CA 签名的证书，客户端将验证其是否为受信任的证书。
+# and the client will verify that it is a trusted certificate. The overall aim
+# 总体目标是加密网络流量。通过将 require_certificate 设置为 true，
+# is encryption of the network traffic. By setting require_certificate to true,
+# 客户端必须提供有效的证书才能继续网络连接。
+# the client must provide a valid certificate in order for the network
+# 这允许在 MQTT 提供的机制之外控制对代理的访问。
+# connection to proceed. This allows access to the broker to be controlled
+# outside of the mechanisms provided by MQTT.
+# （接上句）
+#require_certificate false
+#require_certificate false
+
+# cafile and capath define methods of accessing the PEM encoded
+# cafile 和 capath 定义了访问 PEM 编码的证书颁发机构（CA）
+# Certificate Authority certificates that will be considered trusted when
+# 证书的方法，这些证书在检查传入的客户端证书时将被视为受信任。
+# checking incoming client certificates.
+# （接上句）
+# cafile defines the path to a file containing the CA certificates.
+# cafile 定义了包含 CA 证书的文件的路径。
+# capath defines a directory that will be searched for files
+# capath 定义了一个将搜索包含 CA 证书的文件的目录。
+# containing the CA certificates. For capath to work correctly, the
+# 为了使 capath 正常工作，证书文件必须以 ".crt" 作为文件结尾，
+# certificate files must have ".crt" as the file ending and you must run
+# 并且每次添加/删除证书时都必须运行 "openssl rehash <path to capath>"。
+# "openssl rehash <path to capath>" each time you add/remove a certificate.
+# （接上句）
+# capath is not supported for websockets.
+# websockets 不支持 capath。
+#cafile
+#cafile
+#capath
+#capath
+
+
+# If require_certificate is true, you may set use_identity_as_username to true
+# 如果 require_certificate 为 true，您可以将 use_identity_as_username 设置为 true
+# to use the CN value from the client certificate as a username. If this is
+# 以使用客户端证书中的 CN 值作为用户名。如果此项为 true，
+# true, the password_file option will not be used for this listener.
+# 则此监听器将不使用 password_file 选项。
+#use_identity_as_username false
+#use_identity_as_username false
+
+# -----------------------------------------------------------------
+# -----------------------------------------------------------------
+# Pre-shared-key based SSL/TLS support
+# 基于预共享密钥的 SSL/TLS 支持
+# -----------------------------------------------------------------
+# -----------------------------------------------------------------
+# The following options can be used to enable PSK based SSL/TLS support for
+# 以下选项可用于为此监听器启用基于 PSK 的 SSL/TLS 支持。
+# this listener. Note that the recommended port for MQTT over TLS is 8883, but
+# 注意，MQTT over TLS 的推荐端口是 8883，但
+# this must be set manually.
+# 必须手动设置。
+#
+# See also the mosquitto-tls man page and the "Certificate based SSL/TLS
+# 另请参见 mosquitto-tls 手册页和“基于证书的 SSL/TLS
+# support" section. Only one of certificate or PSK encryption support can be
+# 支持”部分。对于任何监听器，只能启用证书或 PSK 加密支持中的一种。
+# enabled for any listener.
+# （接上句）
+
+# The psk_hint option enables pre-shared-key support for this listener and also
+# psk_hint 选项为此监听器启用预共享密钥支持，并
+# acts as an identifier for this listener. The hint is sent to clients and may
+# 作为此监听器的标识符。提示会发送给客户端，并可能在本地
+# be used locally to aid authentication. The hint is a free form string that
+# 用于辅助身份验证。提示是一个自由格式的字符串，
+# doesn't have much meaning in itself, so feel free to be creative.
+# 本身没有太多意义，所以可以随意发挥创意。
+# If this option is provided, see psk_file to define the pre-shared keys to be
+# 如果提供了此选项，请参见 psk_file 来定义要使用的预共享密钥，
+# used or create a security plugin to handle them.
+# 或创建一个安全插件来处理它们。
+#psk_hint
+#psk_hint
+
+# When using PSK, the encryption ciphers used will be chosen from the list of
+# 使用 PSK 时，将从可用的 PSK 密码套件列表中选择
+# available PSK ciphers. If you want to control which ciphers are available,
+# 加密密码套件。如果您想控制哪些密码套件可用，
+# use the "ciphers" option.  The list of available ciphers can be optained
+# 请使用 "ciphers" 选项。可用密码套件列表可以通过 "openssl ciphers"
+# using the "openssl ciphers" command and should be provided in the same format
+# 命令获得，并且应以该命令输出的相同格式提供。
+# as the output of that command.
+# （接上句）
+#ciphers
+#ciphers
+
+# Set use_identity_as_username to have the psk identity sent by the client used
+# 设置 use_identity_as_username，使客户端发送的 psk 身份
+# as its username. Authentication will be carried out using the PSK rather than
+# 用作其用户名。身份验证将使用 PSK 而不是 MQTT 用户名/密码
+# the MQTT username/password and so password_file will not be used for this
+# 进行，因此此监听器将不使用 password_file。
+# listener.
+# （接上句）
+#use_identity_as_username false
+#use_identity_as_username false
+
+
+# =================================================================
+# =================================================================
+# Persistence
+# 持久化
+# =================================================================
+# =================================================================
+
+# If persistence is enabled, save the in-memory database to disk
+# 如果启用了持久化，则每隔 autosave_interval 秒将内存数据库
+# every autosave_interval seconds. If set to 0, the persistence
+# 保存到磁盘。如果设置为 0，则持久化数据库
+# database will only be written when mosquitto exits. See also
+# 仅在 mosquitto 退出时写入。另请参见
+# autosave_on_changes.
+# autosave_on_changes。
+# Note that writing of the persistence database can be forced by
+# 注意，可以通过向 mosquitto 发送 SIGUSR1 信号来强制写入
+# sending mosquitto a SIGUSR1 signal.
+# 持久化数据库。
+#autosave_interval 1800
+#autosave_interval 1800
+
+# If true, mosquitto will count the number of subscription changes, retained
+# 如果为 true，mosquitto 将计算订阅更改、收到的保留消息和
+# messages received and queued messages and if the total exceeds
+# 排队消息的数量，如果总数超过 autosave_interval，
+# autosave_interval then the in-memory database will be saved to disk.
+# 则内存数据库将被保存到磁盘。
+# If false, mosquitto will save the in-memory database to disk by treating
+# 如果为 false，mosquitto 将把 autosave_interval 视为秒数，
+# autosave_interval as a time in seconds.
+# 按此时间间隔将内存数据库保存到磁盘。
+#autosave_on_changes false
+#autosave_on_changes false
+
+# Save persistent message data to disk (true/false).
+# 将持久消息数据保存到磁盘（true/false）。
+# This saves information about all messages, including
+# 这会保存有关所有消息的信息，包括
+# subscriptions, currently in-flight messages and retained
+# 订阅、当前正在传输的消息和保留的
+# messages.
+# 消息。
+# retained_persistence is a synonym for this option.
+# retained_persistence 是此选项的同义词。
+#persistence false
+#persistence false
+
+# The filename to use for the persistent database, not including
+# 用于持久化数据库的文件名，不包括
+# the path.
+# 路径。
+#persistence_file mosquitto.db
+#persistence_file mosquitto.db
+
+# Location for persistent database.
+# 持久化数据库的位置。
+# Default is an empty string (current directory).
+# 默认为空字符串（当前目录）。
+# Set to e.g. /var/lib/mosquitto if running as a proper service on Linux or
+# 如果在 Linux 或类似系统上作为正式服务运行，请设置为例如 /var/lib/mosquitto。
+# similar.
+# （接上句）
+#persistence_location
+#persistence_location
+
+
+# =================================================================
+# =================================================================
+# Logging
+# 日志记录
+# =================================================================
+# =================================================================
+
+# Places to log to. Use multiple log_dest lines for multiple
+# 日志记录的目标位置。使用多个 log_dest 行可指定多个
+# logging destinations.
+# 日志记录目标。
+# Possible destinations are: stdout stderr syslog topic file dlt
+# 可能的目标是：stdout stderr syslog topic file dlt
+#
+# stdout and stderr log to the console on the named output.
+# stdout 和 stderr 记录到指定输出的控制台。
+#
+# syslog uses the userspace syslog facility which usually ends up
+# syslog 使用用户空间 syslog 工具，通常最终记录在
+# in /var/log/messages or similar.
+# /var/log/messages 或类似文件中。
+#
+# topic logs to the broker topic '$SYS/broker/log/<severity>',
+# topic 记录到代理主题 '$SYS/broker/log/<severity>'，
+# where severity is one of D, E, W, N, I, M which are debug, error,
+# 其中 severity 是 D, E, W, N, I, M 之一，分别代表调试、错误、
+# warning, notice, information and message. Message type severity is used by
+# 警告、通知、信息和消息。消息类型严重性被 subscribe/unsubscribe
+# the subscribe/unsubscribe log_types and publishes log messages to
+# log_types 使用，并将日志消息发布到
+# $SYS/broker/log/M/susbcribe or $SYS/broker/log/M/unsubscribe.
+# $SYS/broker/log/M/subscribe 或 $SYS/broker/log/M/unsubscribe。
+#
+# The file destination requires an additional parameter which is the file to be
+# file 目标需要一个附加参数，即要记录到的文件，
+# logged to, e.g. "log_dest file /var/log/mosquitto.log". The file will be
+# 例如 "log_dest file /var/log/mosquitto.log"。当代理收到
+# closed and reopened when the broker receives a HUP signal. Only a single file
+# HUP 信号时，该文件将被关闭并重新打开。只能配置一个文件目标。
+# destination may be configured.
+# （接上句）
+#
+# The dlt destination is for the automotive `Diagnostic Log and Trace` tool.
+# dlt 目标用于汽车行业的 `Diagnostic Log and Trace` 工具。
+# This requires that Mosquitto has been compiled with DLT support.
+# 这要求 Mosquitto 编译时已包含 DLT 支持。
+#
+# Note that if the broker is running as a Windows service it will default to
+# 注意，如果代理作为 Windows 服务运行，它将默认为
+# "log_dest none" and neither stdout nor stderr logging is available.
+# "log_dest none"，并且 stdout 和 stderr 日志记录都不可用。
+# Use "log_dest none" if you wish to disable logging.
+# 如果您希望禁用日志记录，请使用 "log_dest none"。
+#log_dest stderr
+#log_dest stderr
+
+# Types of messages to log. Use multiple log_type lines for logging
+# 要记录的消息类型。使用多个 log_type 行可记录
+# multiple types of messages.
+# 多种类型的消息。
+# Possible types are: debug, error, warning, notice, information,
+# 可能的类型有：debug, error, warning, notice, information,
+# none, subscribe, unsubscribe, websockets, all.
+# none, subscribe, unsubscribe, websockets, all。
+# Note that debug type messages are for decoding the incoming/outgoing
+# 注意，debug 类型的消息用于解码传入/传出的
+# network packets. They are not logged in "topics".
+# 网络数据包。它们不会被记录在 "topics" 中。
+#log_type error
+#log_type error
+#log_type warning
+#log_type warning
+#log_type notice
+#log_type notice
+#log_type information
+#log_type information
+
+
+# If set to true, client connection and disconnection messages will be included
+# 如果设置为 true，客户端连接和断开连接的消息将包含
+# in the log.
+# 在日志中。
+#connection_messages true
+#connection_messages true
+
+# If using syslog logging (not on Windows), messages will be logged to the
+# 如果使用 syslog 日志记录（非 Windows），消息将默认记录到
+# "daemon" facility by default. Use the log_facility option to choose which of
+# "daemon" facility。使用 log_facility 选项来选择
+# local0 to local7 to log to instead. The option value should be an integer
+# local0 到 local7 中的一个进行记录。选项值应为一个整数，
+# value, e.g. "log_facility 5" to use local5.
+# 例如 "log_facility 5" 表示使用 local5。
+#log_facility
+#log_facility
+
+# If set to true, add a timestamp value to each log message.
+# 如果设置为 true，则为每条日志消息添加时间戳值。
+#log_timestamp true
+#log_timestamp true
+
+# Set the format of the log timestamp. If left unset, this is the number of
+# 设置日志时间戳的格式。如果未设置，则为自 Unix 纪元
+# seconds since the Unix epoch.
+# 以来的秒数。
+# This is a free text string which will be passed to the strftime function. To
+# 这是一个自由文本字符串，将传递给 strftime 函数。要
+# get an ISO 8601 datetime, for example:
+# 获取 ISO 8601 日期时间，例如：
+# log_timestamp_format %Y-%m-%dT%H:%M:%S
+# log_timestamp_format %Y-%m-%dT%H:%M:%S
+#log_timestamp_format
+#log_timestamp_format
+
+# Change the websockets logging level. This is a global option, it is not
+# 更改 websockets 日志级别。这是一个全局选项，不能
+# possible to set per listener. This is an integer that is interpreted by
+# 按监听器设置。这是一个整数，libwebsockets 将其解释为
+# libwebsockets as a bit mask for its lws_log_levels enum. See the
+# 其 lws_log_levels 枚举的位掩码。有关更多详细信息，
+# libwebsockets documentation for more details. "log_type websockets" must also
+# 请参阅 libwebsockets 文档。"log_type websockets" 也必须启用。
+# be enabled.
+# （接上句）
+#websockets_log_level 0
+#websockets_log_level 0
+
+
+# =================================================================
+# =================================================================
+# Security
+# 安全
+# =================================================================
+# =================================================================
+
+# If set, only clients that have a matching prefix on their
+# 如果设置，只有 clientid 具有匹配前缀的客户端
+# clientid will be allowed to connect to the broker. By default,
+# 才允许连接到代理。默认情况下，
+# all clients may connect.
+# 所有客户端都可以连接。
+# For example, setting "secure-" here would mean a client "secure-
+# 例如，在此处设置 "secure-" 将意味着客户端 "secure-
+# client" could connect but another with clientid "mqtt" couldn't.
+# client" 可以连接，但另一个 clientid 为 "mqtt" 的客户端则不能。
+#clientid_prefixes
+#clientid_prefixes
+
+# Boolean value that determines whether clients that connect
+# 一个布尔值，用于确定是否允许未提供用户名的
+# without providing a username are allowed to connect. If set to
+# 客户端连接。如果设置为 false，则应创建一个密码文件
+# false then a password file should be created (see the
+# （参见 password_file 选项）来控制经过身份验证的客户端访问。
+# password_file option) to control authenticated client access.
+# （接上句）
+#
+# Defaults to false, unless there are no listeners defined in the configuration
+# 默认为 false，除非配置文件中没有定义监听器，
+# file, in which case it is set to true, but connections are only allowed from
+# 在这种情况下，它被设置为 true，但只允许来自本地机器的连接。
+# the local machine.
+# （接上句）
+#allow_anonymous false
+#allow_anonymous false
+
+# -----------------------------------------------------------------
+# -----------------------------------------------------------------
+# Default authentication and topic access control
+# 默认身份验证和主题访问控制
+# -----------------------------------------------------------------
+# -----------------------------------------------------------------
+
+# Control access to the broker using a password file. This file can be
+# 使用密码文件控制对代理的访问。此文件可以使用
+# generated using the mosquitto_passwd utility. If TLS support is not compiled
+# mosquitto_passwd 工具生成。如果 mosquitto 未编译 TLS 支持
+# into mosquitto (it is recommended that TLS support should be included) then
+# （建议应包含 TLS 支持），则使用纯文本密码，
+# plain text passwords are used, in which case the file should be a text file
+# 在这种情况下，文件应为文本文件，格式如下：
+# with lines in the format:
+# （接上句）
+# username:password
+# username:password
+# The password (and colon) may be omitted if desired, although this
+# 如果需要，可以省略密码（和冒号），尽管这
+# offers very little in the way of security.
+# 几乎不提供任何安全性。
+#
+# See the TLS client require_certificate and use_identity_as_username options
+# 有关替代身份验证选项，请参见 TLS 客户端的 require_certificate 和 use_identity_as_username 选项。
+# for alternative authentication options. If a plugin is used as well as
+# 如果插件与 password_file 一起使用，将首先进行插件检查。
+# password_file, the plugin check will be made first.
+# （接上句）
+#password_file
+#password_file
+
+# Access may also be controlled using a pre-shared-key file. This requires
+# 也可以使用预共享密钥文件来控制访问。这需要
+# TLS-PSK support and a listener configured to use it. The file should be text
+# TLS-PSK 支持和配置为使用它的监听器。文件应为文本行，
+# lines in the format:
+# 格式如下：
+# identity:key
+# identity:key
+# The key should be in hexadecimal format without a leading "0x".
+# 密钥应为十六进制格式，不带前导 "0x"。
+# If an plugin is used as well, the plugin check will be made first.
+# 如果也使用了插件，将首先进行插件检查。
+#psk_file
+#psk_file
+
+# Control access to topics on the broker using an access control list
+# 使用访问控制列表（ACL）文件控制对代理上主题的访问。
+# file. If this parameter is defined then only the topics listed will
+# 如果定义了此参数，则只有列出的主题
+# have access.
+# 具有访问权限。
+# If the first character of a line of the ACL file is a # it is treated as a
+# 如果 ACL 文件行的第一个字符是 #，则将其视为注释。
+# comment.
+# （接上句）
+# Topic access is added with lines of the format:
+# 主题访问通过以下格式的行添加：
+#
+# topic [read|write|readwrite|deny] <topic>
+# topic [read|write|readwrite|deny] <topic>
+#
+# The access type is controlled using "read", "write", "readwrite" or "deny".
+# 访问类型通过 "read"、"write"、"readwrite" 或 "deny" 控制。
+# This parameter is optional (unless <topic> contains a space character) - if
+# 此参数是可选的（除非 <topic> 包含空格字符）- 如果
+# not given then the access is read/write.  <topic> can contain the + or #
+# 未给出，则访问权限为读/写。<topic> 可以包含 + 或 #
+# wildcards as in subscriptions.
+# 通配符，如订阅中一样。
+#
+# The "deny" option can used to explicity deny access to a topic that would
+# "deny" 选项可用于明确拒绝访问一个本可被更广泛的
+# otherwise be granted by a broader read/write/readwrite statement. Any "deny"
+# read/write/readwrite 语句授予访问权限的主题。任何 "deny"
+# topics are handled before topics that grant read/write access.
+# 主题都在授予读/写访问权限的主题之前处理。
+#
+# The first set of topics are applied to anonymous clients, assuming
+# 第一组主题应用于匿名客户端，假设
+# allow_anonymous is true. User specific topic ACLs are added after a
+# allow_anonymous 为 true。用户特定的主题 ACL 在
+# user line as follows:
+# user 行之后添加，如下所示：
+#
+# user <username>
+# user <username>
+#
+# The username referred to here is the same as in password_file. It is
+# 此处引用的用户名与 password_file 中的相同。它
+# not the clientid.
+# 不是 clientid。
+#
+#
+# If is also possible to define ACLs based on pattern substitution within the
+# 也可以在主题内基于模式替换来定义 ACL。
+# topic. The patterns available for substition are:
+# 可用于替换的模式有：
+#
+# %c to match the client id of the client
+# %c 匹配客户端的 client id
+# %u to match the username of the client
+# %u 匹配客户端的 username
+#
+# The substitution pattern must be the only text for that level of hierarchy.
+# 替换模式必须是该层次结构级别的唯一文本。
+#
+# The form is the same as for the topic keyword, but using pattern as the
+# 形式与 topic 关键字相同，但使用 pattern 作为
+# keyword.
+# 关键字。
+# Pattern ACLs apply to all users even if the "user" keyword has previously
+# 模式 ACL 适用于所有用户，即使之前已经给出了 "user" 关键字。
+# been given.
+# （接上句）
+#
+# If using bridges with usernames and ACLs, connection messages can be allowed
+# 如果使用带有用户名和 ACL 的桥接，可以通过以下模式允许连接消息：
+# with the following pattern:
+# （接上句）
+# pattern write $SYS/broker/connection/%c/state
+# pattern write $SYS/broker/connection/%c/state
+#
+# pattern [read|write|readwrite] <topic>
+# pattern [read|write|readwrite] <topic>
+#
+# Example:
+# 示例：
+#
+# pattern write sensor/%u/data
+# pattern write sensor/%u/data
+#
+# If an plugin is used as well as acl_file, the plugin check will be
+# 如果插件与 acl_file 一起使用，将首先进行
+# made first.
+# 插件检查。
+#acl_file
+#acl_file
+
+# -----------------------------------------------------------------
+# -----------------------------------------------------------------
+# External authentication and topic access plugin options
+# 外部身份验证和主题访问插件选项
+# -----------------------------------------------------------------
+# -----------------------------------------------------------------
+
+# External authentication and access control can be supported with the
+# 可以通过 plugin 选项支持外部身份验证和访问控制。
+# plugin option. This is a path to a loadable plugin. See also the
+# 这是一个可加载插件的路径。另请参见下面描述的
+# plugin_opt_* options described below.
+# plugin_opt_* 选项。
+#
+# The plugin option can be specified multiple times to load multiple
+# plugin 选项可以多次指定以加载多个
+# plugins. The plugins will be processed in the order that they are specified
+# 插件。插件将按照它们在此处指定的顺序进行处理。
+# here. If the plugin option is specified alongside either of
+# 如果 plugin 选项与 password_file 或 acl_file 一起指定，
+# password_file or acl_file then the plugin checks will be made first.
+# 则将首先进行插件检查。
+#
+# If the per_listener_settings option is false, the plugin will be apply to all
+# 如果 per_listener_settings 选项为 false，插件将应用于所有
+# listeners. If per_listener_settings is true, then the plugin will apply to
+# 监听器。如果 per_listener_settings 为 true，则插件将仅应用于
+# the current listener being defined only.
+# 当前正在定义的监听器。
+#
+# This option is also available as `auth_plugin`, but this use is deprecated
+# 此选项也可用作 `auth_plugin`，但此用法已弃用
+# and will be removed in the future.
+# 并将在未来移除。
+#
+#plugin
+#plugin
+
+# If the plugin option above is used, define options to pass to the
+# 如果使用了上面的 plugin 选项，请在此处定义要传递给
+# plugin here as described by the plugin instructions. All options named
+# 插件的选项，如插件说明中所述。所有以
+# using the format plugin_opt_* will be passed to the plugin, for example:
+# plugin_opt_* 格式命名的选项都将传递给插件，例如：
+#
+# This option is also available as `auth_opt_*`, but this use is deprecated
+# 此选项也可用作 `auth_opt_*`，但此用法已弃用
+# and will be removed in the future.
+# 并将在未来移除。
+#
+# plugin_opt_db_host
+# plugin_opt_db_host
+# plugin_opt_db_port
+# plugin_opt_db_port
+# plugin_opt_db_username
+# plugin_opt_db_username
+# plugin_opt_db_password
+# plugin_opt_db_password
+
+
+# =================================================================
+# =================================================================
+# Bridges
+# 桥接
+# =================================================================
+# =================================================================
+
+# A bridge is a way of connecting multiple MQTT brokers together.
+# 桥接是连接多个 MQTT 代理的一种方式。
+# Create a new bridge using the "connection" option as described below. Set
+# 使用下面描述的 "connection" 选项创建一个新桥接。使用
+# options for the bridges using the remaining parameters. You must specify the
+# 剩余参数为桥接设置选项。您必须指定
+# address and at least one topic to subscribe to.
+# 地址和至少一个要订阅的主题。
+#
+# Each connection must have a unique name.
+# 每个连接都必须有唯一的名称。
+#
+# The address line may have multiple host address and ports specified. See
+# 地址行可以指定多个主机地址和端口。有关
+# below in the round_robin description for more details on bridge behaviour if
+# 如果使用多个地址，桥接行为的更多详细信息，请参见下面的 round_robin 描述。
+# multiple addresses are used. Note that if you use an IPv6 address, then you
+# 注意，如果您使用 IPv6 地址，则需要指定端口。
+# are required to specify a port.
+# （接上句）
+#
+# The direction that the topic will be shared can be chosen by
+# 主题共享的方向可以通过指定 out、in 或 both 来选择，
+# specifying out, in or both, where the default value is out.
+# 其中默认值为 out。
+# The QoS level of the bridged communication can be specified with the next
+# 桥接通信的 QoS 级别可以用下一个主题选项指定。
+# topic option. The default QoS level is 0, to change the QoS the topic
+# 默认 QoS 级别为 0，要更改 QoS，还必须给出主题方向。
+# direction must also be given.
+# （接上句）
+#
+# The local and remote prefix options allow a topic to be remapped when it is
+# local 和 remote 前缀选项允许在主题桥接到/来自远程代理时
+# bridged to/from the remote broker. This provides the ability to place a topic
+# 对其进行重映射。这提供了将主题树放置在适当位置的能力。
+# tree in an appropriate location.
+# （接上句）
+#
+# For more details see the mosquitto.conf man page.
+# 更多详细信息请参见 mosquitto.conf 手册页。
+#
+# Multiple topics can be specified per connection, but be careful
+# 每个连接可以指定多个主题，但要小心
+# not to create any loops.
+# 不要创建任何循环。
+#
+# If you are using bridges with cleansession set to false (the default), then
+# 如果您使用的桥接将 cleansession 设置为 false（默认值），那么
+# you may get unexpected behaviour from incoming topics if you change what
+# 如果您更改订阅的主题，可能会从传入的主题中得到意外的行为。
+# topics you are subscribing to. This is because the remote broker keeps the
+# 这是因为远程代理保留了旧主题的订阅。
+# subscription for the old topic. If you have this problem, connect your bridge
+# 如果您遇到此问题，请将您的桥接以 cleansession 设置为 true 进行连接，
+# with cleansession set to true, then reconnect with cleansession set to false
+# 然后再像往常一样以 cleansession 设置为 false 重新连接。
+# as normal.
+# （接上句）
+#connection <name>
+#connection <名称>
+#address <host>[:<port>] [<host>[:<port>]]
+#address <主机>[:<端口>] [<主机>[:<端口>]]
+#topic <topic> [[[out | in | both] qos-level] local-prefix remote-prefix]
+#topic <主题> [[[out | in | both] qos-level] local-prefix remote-prefix]
+
+# If you need to have the bridge connect over a particular network interface,
+# 如果您需要让桥接通过特定的网络接口连接，
+# use bridge_bind_address to tell the bridge which local IP address the socket
+# 请使用 bridge_bind_address 告诉桥接套接字应绑定到哪个本地 IP 地址，
+# should bind to, e.g. `bridge_bind_address 192.168.1.10`
+# 例如 `bridge_bind_address 192.168.1.10`
+#bridge_bind_address
+#bridge_bind_address
+
+# If a bridge has topics that have "out" direction, the default behaviour is to
+# 如果桥接的主题方向为 "out"，默认行为是向远程代理
+# send an unsubscribe request to the remote broker on that topic. This means
+# 发送该主题的取消订阅请求。这意味着将主题方向从 "in" 更改为 "out"
+# that changing a topic direction from "in" to "out" will not keep receiving
+# 将不会继续接收传入消息。发送这些取消订阅请求并不总是可取的，
+# incoming messages. Sending these unsubscribe requests is not always
+# 将 bridge_attempt_unsubscribe 设置为 false 将禁用发送取消订阅请求。
+# desirable, setting bridge_attempt_unsubscribe to false will disable sending
+# the unsubscribe request.
+# （接上句）
+#bridge_attempt_unsubscribe true
+#bridge_attempt_unsubscribe true
+
+# Set the version of the MQTT protocol to use with for this bridge. Can be one
+# 设置此桥接使用的 MQTT 协议版本。可以是
+# of mqttv50, mqttv311 or mqttv31. Defaults to mqttv311.
+# mqttv50、mqttv311 或 mqttv31 之一。默认为 mqttv311。
+#bridge_protocol_version mqttv311
+#bridge_protocol_version mqttv311
+
+# Set the clean session variable for this bridge.
+# 为此桥接设置 clean session 变量。
+# When set to true, when the bridge disconnects for any reason, all
+# 当设置为 true 时，当桥接因任何原因断开连接时，所有
+# messages and subscriptions will be cleaned up on the remote
+# 消息和订阅都将在远程代理上被清除。
+# broker. Note that with cleansession set to true, there may be a
+# 注意，当 cleansession 设置为 true 时，在桥接失去连接后
+# significant amount of retained messages sent when the bridge
+# 重新连接时，可能会发送大量保留消息。
+# reconnects after losing its connection.
+# （接上句）
+# When set to false, the subscriptions and messages are kept on the
+# 当设置为 false 时，订阅和消息将保留在远程
+# remote broker, and delivered when the bridge reconnects.
+# 代理上，并在桥接重新连接时传递。
+#cleansession false
+#cleansession false
+
+# Set the amount of time a bridge using the lazy start type must be idle before
+# 设置使用 lazy 启动类型的桥接在停止前必须空闲的时间量。
+# it will be stopped. Defaults to 60 seconds.
+# 默认为 60 秒。
+#idle_timeout 60
+#idle_timeout 60
+
+# Set the keepalive interval for this bridge connection, in
+# 设置此桥接连接的保活间隔，单位为
+# seconds.
+# 秒。
+#keepalive_interval 60
+#keepalive_interval 60
+
+# Set the clientid to use on the local broker. If not defined, this defaults to
+# 设置在本地代理上使用的 clientid。如果未定义，则默认为
+# 'local.<clientid>'. If you are bridging a broker to itself, it is important
+# 'local.<clientid>'。如果您正在将一个代理桥接到自身，
+# that local_clientid and clientid do not match.
+# 重要的是 local_clientid 和 clientid 不匹配。
+#local_clientid
+#local_clientid
+
+# If set to true, publish notification messages to the local and remote brokers
+# 如果设置为 true，则向本地和远程代理发布通知消息，
+# giving information about the state of the bridge connection. Retained
+# 提供有关桥接连接状态的信息。保留消息
+# messages are published to the topic $SYS/broker/connection/<clientid>/state
+# 将发布到主题 $SYS/broker/connection/<clientid>/state，
+# unless the notification_topic option is used.
+# 除非使用了 notification_topic 选项。
+# If the message is 1 then the connection is active, or 0 if the connection has
+# 如果消息为 1，则连接处于活动状态，如果连接失败，则为 0。
+# failed.
+# （接上句）
+# This uses the last will and testament feature.
+# 这使用了遗嘱（last will and testament）功能。
+#notifications true
+#notifications true
+
+# Choose the topic on which notification messages for this bridge are
+# 选择发布此桥接通知消息的主题。
+# published. If not set, messages are published on the topic
+# 如果未设置，消息将发布在主题
+# $SYS/broker/connection/<clientid>/state
+# $SYS/broker/connection/<clientid>/state 上。
+#notification_topic
+#notification_topic
+
+# Set the client id to use on the remote end of this bridge connection. If not
+# 设置在此桥接连接的远程端使用的客户端 ID。如果未
+# defined, this defaults to 'name.hostname' where name is the connection name
+# 定义，则默认为 'name.hostname'，其中 name 是连接名称，
+# and hostname is the hostname of this computer.
+# hostname 是此计算机的主机名。
+# This replaces the old "clientid" option to avoid confusion. "clientid"
+# 这取代了旧的 "clientid" 选项以避免混淆。"clientid"
+# remains valid for the time being.
+# 目前仍然有效。
+#remote_clientid
+#remote_clientid
+
+# Set the password to use when connecting to a broker that requires
+# 设置连接到需要身份验证的代理时使用的密码。
+# authentication. This option is only used if remote_username is also set.
+# 此选项仅在 remote_username 也设置时使用。
+# This replaces the old "password" option to avoid confusion. "password"
+# 这取代了旧的 "password" 选项以避免混淆。"password"
+# remains valid for the time being.
+# 目前仍然有效。
+#remote_password
+#remote_password
+
+# Set the username to use when connecting to a broker that requires
+# 设置连接到需要身份验证的代理时使用的用户名。
+# authentication.
+# （接上句）
+# This replaces the old "username" option to avoid confusion. "username"
+# 这取代了旧的 "username" 选项以避免混淆。"username"
+# remains valid for the time being.
+# 目前仍然有效。
+#remote_username
+#remote_username
+
+# Set the amount of time a bridge using the automatic start type will wait
+# 设置使用 automatic 启动类型的桥接在尝试重新连接之前
+# until attempting to reconnect.
+# 将等待的时间。
+# This option can be configured to use a constant delay time in seconds, or to
+# 此选项可以配置为使用以秒为单位的恒定延迟时间，或使用
+# use a backoff mechanism based on "Decorrelated Jitter", which adds a degree
+# 基于“去相关抖动”的退避机制，这为重启发生时
+# of randomness to when the restart occurs.
+# 增加了一定程度的随机性。
+#
+# Set a constant timeout of 20 seconds:
+# 设置 20 秒的恒定超时：
+# restart_timeout 20
+# restart_timeout 20
+#
+# Set backoff with a base (start value) of 10 seconds and a cap (upper limit) of
+# 设置退避，基准（起始值）为 10 秒，上限为
+# 60 seconds:
+# 60 秒：
+# restart_timeout 10 30
+# restart_timeout 10 30
+#
+# Defaults to jitter with a base of 5 and cap of 30
+# 默认为抖动，基准为 5，上限为 30
+#restart_timeout 5 30
+#restart_timeout 5 30
+
+# If the bridge has more than one address given in the address/addresses
+# 如果桥接在 address/addresses 配置中给出了多个地址，
+# configuration, the round_robin option defines the behaviour of the bridge on
+# round_robin 选项定义了桥接连接失败时的行为。
+# a failure of the bridge connection. If round_robin is false, the default
+# 如果 round_robin 为 false（默认值），则第一个地址被视为主桥接连接。
+# value, then the first address is treated as the main bridge connection. If
+# 如果连接失败，将依次尝试其他次要地址。
+# the connection fails, the other secondary addresses will be attempted in
+# 当连接到次要桥接时，桥接将定期尝试重新连接到主桥接，
+# turn. Whilst connected to a secondary bridge, the bridge will periodically
+# 直到成功。
+# attempt to reconnect to the main bridge until successful.
+# （接上句）
+# If round_robin is true, then all addresses are treated as equals. If a
+# 如果 round_robin 为 true，则所有地址都被视为相等。如果一个
+# connection fails, the next address will be tried and if successful will
+# 连接失败，将尝试下一个地址，如果成功，将保持连接直到失败。
+# remain connected until it fails
+# （接上句）
+#round_robin false
+#round_robin false
+
+# Set the start type of the bridge. This controls how the bridge starts and
+# 设置桥接的启动类型。这控制桥接如何启动，
+# can be one of three types: automatic, lazy and once. Note that RSMB provides
+# 可以是三种类型之一：automatic、lazy 和 once。注意，RSMB 提供了
+# a fourth start type "manual" which isn't currently supported by mosquitto.
+# 第四种启动类型 "manual"，目前 mosquitto 不支持。
+#
+# "automatic" is the default start type and means that the bridge connection
+# "automatic" 是默认的启动类型，意味着桥接连接将在代理启动时
+# will be started automatically when the broker starts and also restarted
+# 自动启动，并且在连接失败后经过短暂延迟（30秒）后重新启动。
+# after a short delay (30 seconds) if the connection fails.
+# （接上句）
+#
+# Bridges using the "lazy" start type will be started automatically when the
+# 使用 "lazy" 启动类型的桥接将在排队消息数量超过
+# number of queued messages exceeds the number set with the "threshold"
+# "threshold" 参数设置的数量时自动启动。
+# parameter. It will be stopped automatically after the time set by the
+# 它将在 "idle_timeout" 参数设置的时间后自动停止。
+# "idle_timeout" parameter. Use this start type if you wish the connection to
+# 如果您希望连接仅在需要时才处于活动状态，请使用此启动类型。
+# only be active when it is needed.
+# （接上句）
+#
+# A bridge using the "once" start type will be started automatically when the
+# 使用 "once" 启动类型的桥接将在代理启动时自动启动，
+# broker starts but will not be restarted if the connection fails.
+# 但如果连接失败则不会重新启动。
+#start_type automatic
+#start_type automatic
+
+# Set the number of messages that need to be queued for a bridge with lazy
+# 设置具有 lazy 启动类型的桥接需要排队的消息数量
+# start type to be restarted. Defaults to 10 messages.
+# 才能重新启动。默认为 10 条消息。
+# Must be less than max_queued_messages.
+# 必须小于 max_queued_messages。
+#threshold 10
+#threshold 10
+
+# If try_private is set to true, the bridge will attempt to indicate to the
+# 如果 try_private 设置为 true，桥接将尝试向远程代理表明
+# remote broker that it is a bridge not an ordinary client. If successful, this
+# 它是一个桥接而不是普通客户端。如果成功，这意味着
+# means that loop detection will be more effective and that retained messages
+# 循环检测将更有效，并且保留消息将正确传播。
+# will be propagated correctly. Not all brokers support this feature so it may
+# 并非所有代理都支持此功能，因此如果您的桥接无法正常连接，
+# be necessary to set try_private to false if your bridge does not connect
+# 可能需要将 try_private 设置为 false。
+# properly.
+# （接上句）
+#try_private true
+#try_private true
+
+# Some MQTT brokers do not allow retained messages. MQTT v5 gives a mechanism
+# 一些 MQTT 代理不允许保留消息。MQTT v5 提供了一种机制，
+# for brokers to tell clients that they do not support retained messages, but
+# 让代理告诉客户端它们不支持保留消息，但
+# this is not possible for MQTT v3.1.1 or v3.1. If you need to bridge to a
+# 这对于 MQTT v3.1.1 或 v3.1 是不可能的。如果您需要桥接到一个
+# v3.1.1 or v3.1 broker that does not support retained messages, set the
+# 不支持保留消息的 v3.1.1 或 v3.1 代理，请将
+# bridge_outgoing_retain option to false. This will remove the retain bit on
+# bridge_outgoing_retain 选项设置为 false。这将移除所有
+# all outgoing messages to that bridge, regardless of any other setting.
+# 发往该桥接的传出消息上的 retain 标志，无论任何其他设置如何。
+#bridge_outgoing_retain true
+#bridge_outgoing_retain true
+
+# If you wish to restrict the size of messages sent to a remote bridge, use the
+# 如果您希望限制发送到远程桥接的消息大小，请使用
+# bridge_max_packet_size option. This sets the maximum number of bytes for
+# bridge_max_packet_size 选项。这为包括头部和有效载荷在内的
+# the total message, including headers and payload.
+# 总消息设置了最大字节数。
+# Note that MQTT v5 brokers may provide their own maximum-packet-size property.
+# 注意，MQTT v5 代理可能会提供自己的 maximum-packet-size 属性。
+# In this case, the smaller of the two limits will be used.
+# 在这种情况下，将使用两个限制中较小的一个。
+# Set to 0 for "unlimited".
+# 设置为 0 表示“无限制”。
+#bridge_max_packet_size 0
+#bridge_max_packet_size 0
+
+
+# -----------------------------------------------------------------
+# -----------------------------------------------------------------
+# Certificate based SSL/TLS support
+# 基于证书的 SSL/TLS 支持
+# -----------------------------------------------------------------
+# -----------------------------------------------------------------
+# Either bridge_cafile or bridge_capath must be defined to enable TLS support
+# 必须定义 bridge_cafile 或 bridge_capath 才能为此桥接启用 TLS 支持。
+# for this bridge.
+# （接上句）
+# bridge_cafile defines the path to a file containing the
+# bridge_cafile 定义了包含已签署远程代理证书的
+# Certificate Authority certificates that have signed the remote broker
+# 证书颁发机构证书的文件的路径。
+# certificate.
+# （接上句）
+# bridge_capath defines a directory that will be searched for files containing
+# bridge_capath 定义了一个将搜索包含 CA 证书的文件的目录。
+# the CA certificates. For bridge_capath to work correctly, the certificate
+# 为了使 bridge_capath 正常工作，证书文件必须以 ".crt" 作为文件结尾，
+# files must have ".crt" as the file ending and you must run "openssl rehash
+# 并且每次添加/删除证书时都必须运行 "openssl rehash <path to capath>"。
+# <path to capath>" each time you add/remove a certificate.
+# （接上句）
+#bridge_cafile
+#bridge_cafile
+#bridge_capath
+#bridge_capath
+
+
+# If the remote broker has more than one protocol available on its port, e.g.
+# 如果远程代理在其端口上提供多种协议，例如
+# MQTT and WebSockets, then use bridge_alpn to configure which protocol is
+# MQTT 和 WebSockets，则使用 bridge_alpn 来配置请求哪个协议。
+# requested. Note that WebSockets support for bridges is not yet available.
+# 注意，对桥接的 WebSockets 支持尚不可用。
+#bridge_alpn
+#bridge_alpn
+
+# When using certificate based encryption, bridge_insecure disables
+# 使用基于证书的加密时，bridge_insecure 会禁用
+# verification of the server hostname in the server certificate. This can be
+# 对服务器证书中服务器主机名的验证。这在
+# useful when testing initial server configurations, but makes it possible for
+# 测试初始服务器配置时很有用，但它使得恶意第三方
+# a malicious third party to impersonate your server through DNS spoofing, for
+# 有可能通过 DNS 欺骗等方式冒充您的服务器。
+# example. Use this option in testing only. If you need to resort to using this
+# 仅在测试中使用此选项。如果您需要在生产环境中使用此选项，
+# option in a production environment, your setup is at fault and there is no
+# 那么您的设置存在问题，使用加密也就没有意义了。
+# point using encryption.
+# （接上句）
+#bridge_insecure false
+#bridge_insecure false
+
+# Path to the PEM encoded client certificate, if required by the remote broker.
+# 指向 PEM 编码的客户端证书的路径，如果远程代理需要。
+#bridge_certfile
+#bridge_certfile
+
+# Path to the PEM encoded client private key, if required by the remote broker.
+# 指向 PEM 编码的客户端私钥的路径，如果远程代理需要。
+#bridge_keyfile
+#bridge_keyfile
+
+# -----------------------------------------------------------------
+# -----------------------------------------------------------------
+# PSK based SSL/TLS support
+# 基于 PSK 的 SSL/TLS 支持
+# -----------------------------------------------------------------
+# -----------------------------------------------------------------
+# Pre-shared-key encryption provides an alternative to certificate based
+# 预共享密钥加密提供了基于证书加密的替代方案。
+# encryption. A bridge can be configured to use PSK with the bridge_identity
+# 可以使用 bridge_identity 和 bridge_psk 选项将桥接配置为使用 PSK。
+# and bridge_psk options. These are the client PSK identity, and pre-shared-key
+# 这些是客户端 PSK 身份和十六进制格式的预共享密钥（不带 "0x"）。
+# in hexadecimal format with no "0x". Only one of certificate and PSK based
+# 在一个桥接上，一次只能使用基于证书或基于 PSK 的加密中的一种。
+# encryption can be used on one
+# bridge at once.
+# （接上句）
+#bridge_identity
+#bridge_identity
+#bridge_psk
+#bridge_psk
+
+
+# =================================================================
+# =================================================================
+# External config files
+# 外部配置文件
+# =================================================================
+# =================================================================
+
+# External configuration files may be included by using the
+# 可以使用 include_dir 选项来包含外部配置文件。
+# include_dir option. This defines a directory that will be searched
+# 这定义了一个将搜索配置文件的目录。
+# for config files. All files that end in '.conf' will be loaded as
+# 所有以 '.conf' 结尾的文件都将作为配置文件加载。
+# a configuration file. It is best to have this as the last option
+# 最好将此选项作为主文件中的最后一个选项。
+# in the main file. This option will only be processed from the main
+# 此选项将仅从主配置文件中处理。
+# configuration file. The directory specified must not contain the
+# 指定的目录不得包含主配置文件。
+# main configuration file.
+# （接上句）
+# Files within include_dir will be loaded sorted in case-sensitive
+# include_dir 中的文件将按区分大小写的字母顺序加载，
+# alphabetical order, with capital letters ordered first. If this option is
+# 大写字母排在前面。如果多次给出此选项，
+# given multiple times, all of the files from the first instance will be
+# 第一个实例的所有文件将在下一个实例之前处理。
+# processed before the next instance. See the man page for examples.
+# 更多示例请参见手册页。
+#include_dir
+#include_dir
